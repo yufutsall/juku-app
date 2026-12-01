@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.46.1/dist/umd/supabase.min.js"></script>
 <style>
 :root {
   --bg: #f0f2f5;
@@ -795,6 +795,8 @@ function toggleSidebar() {
 
 // ── LOAD DATA ──
 async function loadData() {
+  document.getElementById('schoolGrid').innerHTML =
+    `<div class="empty-state"><div class="spinner" style="width:32px;height:32px;border-width:3px;margin:0 auto 12px;"></div><p style="color:var(--text2);">接続中...</p></div>`;
   try {
     const [schoolsRes, yearsRes, videosRes] = await Promise.all([
       supabaseClient.from('schools').select('*').order('sort_order'),
@@ -819,11 +821,11 @@ async function loadData() {
     renderTree();
     renderTopScreen();
   } catch(e) {
-    document.getElementById('videoGrid').innerHTML =
-      `<div class="empty-state">
-        <div class="empty-state-icon"><i class="ti ti-alert-circle" style="color:#dc2626;"></i></div>
-        <h3>接続エラー</h3>
-        <p>Supabaseの設定を確認してください。<br><small style="font-family:monospace;">${e.message}</small></p>
+    document.getElementById('schoolGrid').innerHTML =
+      `<div class="empty-state" style="padding:40px 20px;">
+        <div class="empty-state-icon"><i class="ti ti-alert-circle" style="color:#dc2626;font-size:40px;"></i></div>
+        <h3 style="color:#dc2626;margin:12px 0 8px;">接続エラー</h3>
+        <p style="font-size:12px;word-break:break-all;">${e.message || JSON.stringify(e)}</p>
       </div>`;
   }
 }

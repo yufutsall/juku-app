@@ -48,6 +48,52 @@ body {
   flex-direction: column;
 }
 
+/* ── LOGIN SCREEN ── */
+.login-screen {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 40%, #bbf7d0 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10000;
+}
+.login-screen.hidden { display: none; }
+.login-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 48px 40px;
+  width: 380px; max-width: 95vw;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.login-logo-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-mid) 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(22,163,74,0.35);
+  margin: 0 auto 20px;
+}
+.login-logo-icon i { font-size: 32px; color: white; }
+.login-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.login-subtitle { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+.login-input {
+  width: 100%; font-family: var(--font); font-size: 16px; color: var(--text);
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--surface2); padding: 13px 16px; outline: none;
+  margin-bottom: 14px; transition: border-color 0.15s, box-shadow 0.15s;
+  text-align: center; letter-spacing: 0.1em;
+}
+.login-input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(22,163,74,0.1); }
+.login-btn {
+  width: 100%; padding: 13px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-mid) 100%);
+  color: white; font-size: 15px; font-weight: 700; border: none; cursor: pointer;
+  font-family: var(--font);
+  transition: opacity 0.15s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(22,163,74,0.3);
+}
+.login-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+.login-btn:active { transform: translateY(0); }
+.login-error { font-size: 13px; color: #dc2626; margin-top: 12px; display: none; background: #fef2f2; padding: 8px 12px; border-radius: 8px; border: 1px solid #fecaca; }
+
 /* ── SETUP SCREEN ── */
 .setup-screen {
   position: fixed; inset: 0;
@@ -425,6 +471,18 @@ body {
 </head>
 <body>
 
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo-icon"><i class="ti ti-school"></i></div>
+    <div class="login-title">入試解説動画</div>
+    <div class="login-subtitle">パスワードを入力してください</div>
+    <input class="login-input" id="loginInput" type="password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="login-btn" onclick="checkLogin()"><i class="ti ti-lock-open" style="margin-right:6px;"></i>ログイン</button>
+    <div class="login-error" id="loginError">パスワードが違います</div>
+  </div>
+</div>
+
 <!-- SETUP SCREEN -->
 <div class="setup-screen" id="setupScreen">
   <div class="setup-card">
@@ -598,10 +656,30 @@ function initApp(url, key) {
   loadData();
 }
 
+const SUPABASE_URL = 'https://myrgszthascufmtetyxi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Wc70WPBJzESE577q1Vp9Rw_H4z5vzWk';
+const APP_PASSWORD = '0598517358';
+
+function checkLogin() {
+  const input = document.getElementById('loginInput').value;
+  const err = document.getElementById('loginError');
+  if (input === APP_PASSWORD) {
+    localStorage.setItem('juku_auth', '1');
+    document.getElementById('loginScreen').classList.add('hidden');
+    initApp(SUPABASE_URL, SUPABASE_KEY);
+  } else {
+    err.style.display = 'block';
+    document.getElementById('loginInput').value = '';
+    document.getElementById('loginInput').focus();
+  }
+}
+
 window.addEventListener('load', () => {
-  const url = localStorage.getItem(SUPABASE_URL_KEY);
-  const key = localStorage.getItem(SUPABASE_KEY_KEY);
-  if (url && key) initApp(url, key);
+  document.getElementById('setupScreen').classList.add('hidden');
+  if (localStorage.getItem('juku_auth') === '1') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    initApp(SUPABASE_URL, SUPABASE_KEY);
+  }
 });
 
 // ── TOP SCREEN (3-STEP FLOW) ──
@@ -898,8 +976,7 @@ function renderVideos() {
   const labelColor = sub ? sub.color : '#666';
   const labelBg = sub ? sub.bg : '#eee';
   const embedUrl = v.url
-    ? v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview')
-    : null;
+    ? v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview')    : null;
 
   const screenContent = embedUrl
     ? `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`
@@ -929,7 +1006,7 @@ function playInline() {
   if (!v || !v.url) return;
   const screen = document.querySelector('.player-screen');
   if (!screen) return;
-  const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
+  const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview').replace(/youtube\.com\/embed\/([^?]+)$/,'youtube.com/embed/$1?rel=0&modestbranding=1');
   screen.innerHTML = `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`;
   screen.style.aspectRatio = '16/9';
   screen.onclick = null;

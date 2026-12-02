@@ -978,7 +978,8 @@ function renderVideos() {
   const labelColor = sub ? sub.color : '#666';
   const labelBg = sub ? sub.bg : '#eee';
   const embedUrl = v.url
-    ? v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview')    : null;
+    ? v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview')
+    : null;
 
   const screenContent = embedUrl
     ? `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`
@@ -1008,7 +1009,7 @@ function playInline() {
   if (!v || !v.url) return;
   const screen = document.querySelector('.player-screen');
   if (!screen) return;
-  const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview').replace(/youtube\.com\/embed\/([^?]+)$/,'youtube.com/embed/$1?rel=0&modestbranding=1');
+  const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
   screen.innerHTML = `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`;
   screen.style.aspectRatio = '16/9';
   screen.onclick = null;

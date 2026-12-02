@@ -50,7 +50,7 @@ body {
 
 /* ── LOGIN SCREEN ── */
 .login-screen {
-  position: fixed; inset: 0;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 40%, #bbf7d0 100%);
   display: flex; align-items: center; justify-content: center;
   z-index: 10000;
@@ -96,7 +96,7 @@ body {
 
 /* ── SETUP SCREEN ── */
 .setup-screen {
-  position: fixed; inset: 0;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 40%, #bbf7d0 100%);
   display: flex; align-items: center; justify-content: center;
   z-index: 9999;
@@ -277,9 +277,12 @@ body {
   background: var(--surface); box-shadow: var(--shadow-lg);
 }
 .player-screen {
-  position: relative; width: 100%; aspect-ratio: 4/3;
-  display: flex; align-items: center; justify-content: center;
+  position: relative; width: 100%;
+  padding-top: 75%;
   overflow: hidden; cursor: pointer;
+}
+@supports (aspect-ratio: 1) {
+  .player-screen { padding-top: 0; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; }
 }
 .thumb-math     { background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%); }
 .thumb-english  { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%); }
@@ -363,7 +366,7 @@ body {
 .toast.show { transform: translateY(0); opacity: 1; }
 
 /* ── TOP SCREEN ── */
-.top-screen { position:fixed; inset:0; background:var(--bg); z-index:100; display:flex; flex-direction:column; overflow-y:auto; }
+.top-screen { position:fixed; top:0; left:0; right:0; bottom:0; background:var(--bg); z-index:100; display:flex; flex-direction:column; overflow-y:auto; }
 .top-screen.hidden { display:none; }
 
 /* Hero */
@@ -434,7 +437,7 @@ body {
 }
 
 /* ── OVERLAY ── */
-.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; backdrop-filter: blur(2px); }
+.sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 200; backdrop-filter: blur(2px); }
 .sidebar-overlay.show { display: block; }
 
 /* ── RESPONSIVE ── */
@@ -982,7 +985,7 @@ function renderVideos() {
     : null;
 
   const screenContent = embedUrl
-    ? `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`
+    ? `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;top:0;left:0;right:0;bottom:0;border:none;"></iframe>`
     : `<i class="ti ${sub?sub.icon:'ti-video'} thumb-icon"></i>
        <div class="thumb-label" style="background:${labelBg};color:${labelColor};">${sub?sub.label:''}</div>
        <div class="play-circle"><i class="ti ti-player-play-filled"></i></div>
@@ -1010,7 +1013,7 @@ function playInline() {
   const screen = document.querySelector('.player-screen');
   if (!screen) return;
   const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
-  screen.innerHTML = `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;inset:0;border:none;"></iframe>`;
+  screen.innerHTML = `<iframe width="100%" height="100%" src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay" style="position:absolute;top:0;left:0;right:0;bottom:0;border:none;"></iframe>`;
   screen.style.aspectRatio = '16/9';
   screen.onclick = null;
 }

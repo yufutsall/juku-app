@@ -996,7 +996,7 @@ function renderVideos() {
     : null;
 
   const screenContent = embedUrl
-    ? `<iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;display:block;"></iframe>`
+    ? `<iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="position:absolute;top:0;left:0;right:0;bottom:0;border:none;display:block;"></iframe>`
     : `<i class="ti ${sub?sub.icon:'ti-video'} thumb-icon"></i>
        <div class="thumb-label" style="background:${labelBg};color:${labelColor};">${sub?sub.label:''}</div>
        <div class="play-circle"><i class="ti ti-player-play-filled"></i></div>
@@ -1024,7 +1024,7 @@ function playInline() {
   const screen = document.querySelector('.player-screen');
   if (!screen) return;
   const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
-  screen.innerHTML = `<iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;display:block;"></iframe>`;
+  screen.innerHTML = `<iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="position:absolute;top:0;left:0;right:0;bottom:0;border:none;display:block;"></iframe>`;
   screen.style.aspectRatio = '16/9';
   screen.onclick = null;
 }

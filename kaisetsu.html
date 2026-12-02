@@ -278,11 +278,11 @@ body {
 }
 .player-screen {
   position: relative; width: 100%;
-  padding-top: 75%;
+  padding-top: 56.25%; /* 16:9 fallback for old Safari */
   overflow: hidden; cursor: pointer;
 }
 @supports (aspect-ratio: 1) {
-  .player-screen { padding-top: 0; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; }
+  .player-screen { padding-top: 0; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; }
 }
 .thumb-math     { background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%); }
 .thumb-english  { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%); }
@@ -306,9 +306,13 @@ body {
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 24px rgba(0,0,0,0.15);
   transition: transform 0.15s, box-shadow 0.15s;
-  position: relative; z-index: 1;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
 }
-.player-screen:hover .play-circle { transform: scale(1.1); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.player-screen:hover .play-circle { transform: translate(-50%, -50%) scale(1.1); }
+.player-screen:hover .play-circle { box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
 .play-circle i { font-size: 26px; color: var(--accent); margin-left: 4px; }
 .dur-badge {
   position: absolute; bottom: 16px; right: 16px;

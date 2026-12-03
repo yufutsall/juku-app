@@ -327,6 +327,17 @@ body {
   padding: 3px 10px; border-radius: 6px; backdrop-filter: blur(4px);
 }
 
+/* Audio player */
+.audio-player-wrap {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center;
+  gap: 20px; padding: 40px 24px;
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+}
+.audio-player-icon { font-size: 64px; color: #1d4ed8; opacity: 0.7; }
+.audio-player-wrap audio { max-width: 500px; }
+
 /* Player info */
 .player-info { padding: 24px; }
 .player-info-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 14px; line-height: 1.5; }
@@ -1002,11 +1013,15 @@ function renderVideos() {
   const thumbCls = sub ? sub.cls : 'thumb-default';
   const labelColor = sub ? sub.color : '#666';
   const labelBg = sub ? sub.bg : '#eee';
-  const embedUrl = v.url
+  const isMp4 = v.url && /\.mp4(\?|$)/i.test(v.url);
+  const isMp3 = v.url && /\.mp3(\?|$)/i.test(v.url);
+  const embedUrl = v.url && !isMp4 && !isMp3
     ? v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview')
     : null;
 
-  const screenContent = embedUrl
+  const screenContent = isMp4
+    ? `<div class="player-screen-inner"><video controls controlsList="nodownload" style="width:100%;height:100%;background:#000;display:block;" playsinline preload="metadata"><source src="${v.url}" type="video/mp4"></video></div>`
+    : embedUrl
     ? `<div class="player-screen-inner"><iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="width:100%;height:100%;border:none;display:block;"></iframe></div>`
     : `<div class="player-screen-inner">
          <i class="ti ${sub?sub.icon:'ti-video'} thumb-icon"></i>
@@ -1015,11 +1030,20 @@ function renderVideos() {
          <div class="dur-badge">${v.duration||'--:--'}</div>
        </div>`;
 
+  const audioBlock = isMp3
+    ? `<div class="audio-player-wrap">
+         <div class="audio-player-icon"><i class="ti ti-headphones"></i></div>
+         <audio controls controlsList="nodownload" style="width:100%;" preload="metadata">
+           <source src="${v.url}" type="audio/mpeg">
+         </audio>
+       </div>`
+    : '';
+
   grid.innerHTML = `
     <div class="player-display">
-      <div class="player-screen ${thumbCls}" style="${embedUrl?'cursor:default;':''}" ${!embedUrl?'onclick="playInline()"':''}>
+      ${isMp3 ? audioBlock : `<div class="player-screen ${thumbCls}" style="${isMp4||embedUrl?'cursor:default;':''}" ${!isMp4&&!embedUrl?'onclick="playInline()"':''}>
         ${screenContent}
-      </div>
+      </div>`}
       <div class="player-info-divider"></div>
       <div class="player-info">
         <div class="player-info-title">${v.title}</div>
@@ -1036,8 +1060,12 @@ function playInline() {
   if (!v || !v.url) return;
   const screen = document.querySelector('.player-screen');
   if (!screen) return;
-  const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
-  screen.innerHTML = `<div class="player-screen-inner"><iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="width:100%;height:100%;border:none;display:block;"></iframe></div>`;
+  if (/\.mp4(\?|$)/i.test(v.url)) {
+    screen.innerHTML = `<div class="player-screen-inner"><video controls controlsList="nodownload" style="width:100%;height:100%;background:#000;display:block;" playsinline preload="metadata"><source src="${v.url}" type="video/mp4"></video></div>`;
+  } else {
+    const embedUrl = v.url.replace('watch?v=','embed/').replace(/\/file\/d\/([^/]+)\/view.*/,'/file/d/$1/preview');
+    screen.innerHTML = `<div class="player-screen-inner"><iframe src="${embedUrl}" frameborder="0" allowfullscreen allow="autoplay; fullscreen" style="width:100%;height:100%;border:none;display:block;"></iframe></div>`;
+  }
   screen.onclick = null;
 }
 

@@ -650,6 +650,10 @@ const subjectMap = {};
 SUBJECTS.forEach(s => subjectMap[s.key] = s);
 
 function toReiwa(year) {
+  if (year <= 2019) {
+    const h = year - 1988;
+    return `${year}年度（H${h}）`;
+  }
   const r = year - 2018;
   return `${year}年度（R${r}）`;
 }
